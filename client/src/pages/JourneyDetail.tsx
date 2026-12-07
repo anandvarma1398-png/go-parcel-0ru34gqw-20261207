@@ -21,7 +21,13 @@ import { JourneyBadge, RequestBadge } from "@/components/StatusBadge";
 export default function JourneyDetail() {
   const { id } = useParams<{ id: string }>();
   const utils = trpc.useUtils();
-  const detail = trpc.journeys.get.useQuery({ id: id! }, { enabled: !!id });
+  const detail = trpc.journeys.get.useQuery(
+    { id: id! },
+    {
+      enabled: !!id,
+      refetchInterval: (query) => (query.state.data?.isOwner ? 15_000 : false),
+    },
+  );
   const accept = trpc.requests.accept.useMutation({
     onSuccess: () => {
       utils.journeys.get.invalidate({ id: id! });

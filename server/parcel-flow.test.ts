@@ -219,6 +219,45 @@ describe("requests.create — traveller offers on a parcel", () => {
   });
 });
 
+describe("requests.invite — sender asks a traveller", () => {
+  it("creates the incoming request and notifies the traveller", async () => {
+    db.getParcel.mockResolvedValueOnce(
+      parcel({ status: "pending", travellerId: null, senderId: SENDER }),
+    );
+    db.getJourney.mockResolvedValueOnce({
+      id: JOURNEY,
+      travellerId: TRAVELLER,
+      fromName: "Nagpur",
+      toName: "Pune",
+      status: "active",
+    });
+    const request = {
+      id: "66666666-6666-4666-8666-666666666666",
+      parcelId: PARCEL,
+      journeyId: JOURNEY,
+      travellerId: TRAVELLER,
+      senderId: SENDER,
+      status: "pending",
+    };
+    db.createRequest.mockResolvedValueOnce(request);
+    db.notify.mockResolvedValueOnce(undefined);
+
+    await expect(
+      caller(SENDER).requests.invite({ parcelId: PARCEL, journeyId: JOURNEY }),
+    ).resolves.toEqual(request);
+    expect(db.createRequest).toHaveBeenCalledWith({
+      parcelId: PARCEL,
+      journeyId: JOURNEY,
+      travellerId: TRAVELLER,
+      senderId: SENDER,
+    });
+    expect(db.notify).toHaveBeenCalledWith(
+      TRAVELLER,
+      expect.objectContaining({ title: "New parcel request", link: `/journey/${JOURNEY}` }),
+    );
+  });
+});
+
 describe("requests.accept — assignment", () => {
   it("refuses a sender accepting their own request", async () => {
     db.acceptRequest.mockResolvedValueOnce({ error: "forbidden" });

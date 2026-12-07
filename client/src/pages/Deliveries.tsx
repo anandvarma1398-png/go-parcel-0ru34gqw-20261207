@@ -32,7 +32,9 @@ export default function Deliveries() {
   const [tab, setTab] = useState<TabId>("sent");
   const sent = trpc.parcels.mine.useQuery();
   const carrying = trpc.parcels.asTraveller.useQuery();
-  const requests = trpc.requests.mine.useQuery();
+  const requests = trpc.requests.mine.useQuery(undefined, {
+    refetchInterval: () => (tab === "requests" ? 30_000 : false),
+  });
   const journeys = trpc.journeys.mine.useQuery();
   const utils = trpc.useUtils();
 
